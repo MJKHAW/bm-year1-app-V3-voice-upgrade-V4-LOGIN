@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<title>BM Learning App - K1 Huruf Vokal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root{
+  --blue:#2563eb;
+  --green:#16a34a;
+  --red:#dc2626;
+  --orange:#f59e0b;
+  --bg1:#e0f2fe;
+  --bg2:#fef3c7;
+  --text:#1f2937;
+}
+body{
+  font-family:Arial,sans-serif;
+  background:linear-gradient(135deg,var(--bg1),var(--bg2));
+  margin:0;
+  padding:16px;
+  color:var(--text);
+}
+.app{
+  max-width:760px;
+  margin:auto;
+  background:white;
+  padding:22px;
+  border-radius:22px;
+  box-shadow:0 6px 20px rgba(0,0,0,.16);
+}
+h1{
+  text-align:center;
+  color:#1d4ed8;
+  margin-bottom:4px;
+}
+.subtitle{
+  text-align:center;
+  color:#555;
+  margin:0 0 16px;
+}
+.card{
+  background:#f8fafc;
+  border:1px solid #e5e7eb;
+  border-radius:18px;
+  padding:16px;
+  margin-top:14px;
+}
+label{
+  font-weight:bold;
+  margin-top:10px;
+  display:block;
+}
+input{
+  width:100%;
+  padding:12px;
+  margin-top:6px;
+  border-radius:12px;
+  border:1px solid #ccc;
+  font-size:16px;
+  box-sizing:border-box;
+}
+input[readonly]{
+  background:#f3f4f6;
+  color:#111827;
+}
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.statusBox{
+  font-weight:bold;
+  text-align:center;
+  padding:12px;
+  border-radius:12px;
+  margin-top:12px;
+  display:none;
+}
+.ok{background:#dcfce7;color:#166534;}
+.warn{background:#fef3c7;color:#92400e;}
+.bad{background:#fee2e2;color:#991b1b;}
+.info{background:#dbeafe;color:#1e40af;}
+.item{
+  border:2px solid #e5e7eb;
+  border-radius:18px;
+  padding:16px;
+  margin-top:14px;
+  background:white;
+}
+.item.done{
+  border-color:#22c55e;
+  background:#f0fdf4;
+}
+.item.wrong{
+  border-color:#f87171;
+  background:#fef2f2;
+}
+.item.practice{
+  border-color:#f59e0b;
+  background:#fffbeb;
+}
+.bigLetter{
+  font-size:60px;
+  font-weight:bold;
+  text-align:center;
+  color:#1d4ed8;
+  letter-spacing:2px;
+  margin:8px 0;
+}
+.instruction{
+  text-align:center;
+  font-size:16px;
+  color:#374151;
+}
+.resultLine{
+  text-align:center;
+  font-weight:bold;
+  margin-top:8px;
+  min-height:24px;
+}
+button{
+  width:100%;
+  padding:13px;
+  margin-top:10px;
+  border:0;
+  border-radius:13px;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.speak{background:var(--blue);color:white;}
+.practiceBtn{background:#0ea5e9;color:white;}
+.save{background:var(--green);color:white;font-size:18px;}
+.backup{background:var(--orange);color:white;display:none;}
+.emergency{background:var(--red);color:white;display:none;}
+.disabled{
+  opacity:.55;
+  cursor:not-allowed;
+}
+.scoreBox{
+  text-align:center;
+  background:#eff6ff;
+  border:1px solid #bfdbfe;
+  border-radius:16px;
+  padding:15px;
+  margin-top:16px;
+  font-size:18px;
+  font-weight:bold;
+}
+.small{
+  font-size:13px;
+  color:#555;
+  text-align:center;
+  margin-top:10px;
+  line-height:1.4;
+}
+.writeBox{
+  margin-top:10px;
+}
+.writeBox input{
+  text-align:center;
+  font-size:22px;
+}
+.pill{
+  display:inline-block;
+  background:#e0e7ff;
+  color:#3730a3;
+  padding:5px 10px;
+  border-radius:999px;
+  font-weight:bold;
+  font-size:13px;
+  margin:4px;
+}
+.hidden{display:none;}
+@media(max-width:650px){
+  .grid{grid-template-columns:1fr;}
+  .bigLetter{font-size:52px;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+  <h1>BM Learning App</h1>
+  <p class="subtitle">K1 - Huruf Vokal</p>
+
+  <div class="card">
+    <div class="grid">
+      <div>
+        <label>PIN Murid</label>
+        <input id="pin" placeholder="Contoh: 8106" oninput="autoFillStudent()">
+      </div>
+
+      <div>
+        <label>Kod Sekolah</label>
+        <input id="kodSekolah" placeholder="PH1 / BBC0051" oninput="autoFillStudent()">
+      </div>
+
+      <div>
+        <label>Nama Murid</label>
+        <input id="nama" readonly>
+      </div>
+
+      <div>
+        <label>Kelas</label>
+        <input id="kelas" readonly>
+      </div>
+    </div>
+
+    <div id="loginMsg" class="statusBox"></div>
+  </div>
+
+  <div class="card">
+    <div>
+      <span class="pill">Unit 1</span>
+      <span class="pill">K1</span>
+      <span class="pill">Huruf Vokal</span>
+    </div>
+
+    <p class="small">
+      Tekan <b>Sebut Sekarang</b> untuk percubaan pertama.
+      Markah hanya diberi untuk percubaan pertama setiap huruf.
+      Selepas itu, murid masih boleh berlatih tetapi markah tidak bertambah.
+    </p>
+
+    <div id="speechWarning" class="statusBox warn" style="display:block">
+      Nota: Fungsi suara memerlukan internet dan biasanya berfungsi paling baik di Google Chrome / Microsoft Edge.
+    </div>
+  </div>
+
+  <div id="activity"></div>
+
+  <div class="scoreBox">
+    Markah: <span id="score">0</span> / <span id="total">5</span><br>
+    Peratus: <span id="percentage">0</span>%<br>
+    Status: <span id="status">BELUM MENGUASAI</span>
+  </div>
+
+  <div class="card">
+    <label>Vocaroo Link</label>
+    <input id="vocaroo" placeholder="Paste link Vocaroo di sini">
+
+    <button class="save" onclick="submitResult()">Save Result</button>
+
+    <button id="backupBtn" class="backup" onclick="resendResult()">Hantar Semula Markah</button>
+    <button id="emergencyBtn" class="emergency" onclick="openBackupForm()">Buka Google Form Backup</button>
+
+    <div id="message" class="statusBox"></div>
+
+    <p class="small">
+      Jika nama tidak muncul dalam senarai cikgu, klik “Hantar Semula Markah”.
+    </p>
+  </div>
+</div>
+
+<iframe name="hidden_iframe" style="display:none"></iframe>
+
+<script>
+/*************************************************
+ * GOOGLE FORM SETTINGS
+ *************************************************/
+const GOOGLE_FORM_ACTION =
+"https://docs.google.com/forms/d/e/1FAIpQLSclRTb7qu_zCWncXfr96BFU_BSXJDhiDwBFo8yq462Ge3uIHQ/formResponse";
+
+const GOOGLE_FORM_VIEW =
+"https://docs.google.com/forms/d/e/1FAIpQLSclRTb7qu_zCWncXfr96BFU_BSXJDhiDwBFo8yq462Ge3uIHQ/viewform";
+
+const ENTRY = {
+  pin: "entry.778747532",
+  kodSekolah: "entry.1805351743",
+  nama: "entry.1092728077",
+  kelas: "entry.1314632048",
+  score: "entry.776686397",
+  total: "entry.1798402421",
+  percentage: "entry.836687957",
+  status: "entry.1559204106",
+  vocaroo: "entry.494914330",
+  masa: "entry.174364908",
+  unit: "entry.1145985719",
+  kodKemahiran: "entry.1936478213",
+  namaKemahiran: "entry.47186875"
+};
+
+/*************************************************
+ * K1 SETTINGS
+ *************************************************/
+const UNIT = "Unit 1";
+const KOD_KEMAHIRAN = "K1";
+const NAMA_KEMAHIRAN = "Huruf Vokal";
+
+const ITEMS = [
+  { id:"a", target:"a", display:"a" },
+  { id:"e", target:"e", display:"e" },
+  { id:"i", target:"i", display:"i" },
+  { id:"o", target:"o", display:"o" },
+  { id:"u", target:"u", display:"u" }
+];
+
+const TOTAL = ITEMS.length;
+
+/*************************************************
+ * STUDENT DATABASE
+ *************************************************/
+const STUDENTS = {
+  "8106": { nama: "HAZEL TAN WEI EN", kelas: "1P" },
+  "6287": { nama: "LIM CHEN YU", kelas: "1P" },
+  "7062": { nama: "CLARISSA LIM YUN XI", kelas: "1P" },
+  "7175": { nama: "MC KENZIE ESPER LAU", kelas: "1P" },
+  "4324": { nama: "GEVIN CHAN", kelas: "1I" },
+  "1734": { nama: "JAY NG PENG YU", kelas: "1I" },
+  "1861": { nama: "TAN SUE NING", kelas: "1I" },
+  "5608": { nama: "LIM YUAN CHENG", kelas: "1H" },
+  "8678": { nama: "LIM JIA SHUEN", kelas: "1S" },
+  "7602": { nama: "YONG JIA YING", kelas: "1T" },
+  "8267": { nama: "TAN KAH WEI KRISTIAN", kelas: "1U" },
+  "9760": { nama: "EMMA ANG JIA XIN", kelas: "1K" },
+  "5101": { nama: "LIM QI XUAN", kelas: "1K" },
+  "4743": { nama: "TOA CHEN HONG", kelas: "1K" },
+  "8137": { nama: "LANDEN SAW SHINRUI", kelas: "1G" },
+  "8961": { nama: "CASSANDRA LIM YUN XIN", kelas: "1P" },
+  "6865": { nama: "JOELLE CHUA KHER XIN", kelas: "1I" },
+  "4947": { nama: "KEE WEI JIE", kelas: "1W" },
+  "3798": { nama: "OSMOND LEE LONG ZED", kelas: "1W" },
+  "3176": { nama: "TAN YEE WEN", kelas: "1W" },
+  "2307": { nama: "LOW ZHI YU", kelas: "1A" },
+  "2464": { nama: "ANG KAI XIN", kelas: "1S" },
+  "6431": { nama: "JAI RUDRASHAN DEVENDRAN", kelas: "1S" },
+  "3574": { nama: "CHUA EE CHEN", kelas: "1T" },
+  "6581": { nama: "ANDIE PHUA", kelas: "1U" }
+};
+
+/*************************************************
+ * SYSTEM VARIABLES
+ *************************************************/
+let attempts = {};
+let scores = {};
+let lastData = null;
+let resendCount = 0;
+
+/*************************************************
+ * BASIC HELPERS
+ *************************************************/
+function normalizeSchoolCode(code){
+  const c = code.trim().toUpperCase();
+  return (c === "PH1" || c === "BBC0051") ? "PH1" : c;
+}
+
+function setBox(id,text,type){
+  const el = document.getElementById(id);
+  el.innerText = text;
+  el.className = "statusBox " + type;
+  el.style.display = "block";
+}
+
+function showMessage(text,type){
+  setBox("message",text,type);
+}
+
+/*************************************************
+ * STUDENT AUTO FILL
+ *************************************************/
+function autoFillStudent(){
+  const pin = document.getElementById("pin").value.trim();
+  const kod = normalizeSchoolCode(document.getElementById("kodSekolah").value);
+
+  if(kod === "PH1" && STUDENTS[pin]){
+    document.getElementById("nama").value = STUDENTS[pin].nama;
+    document.getElementById("kelas").value = STUDENTS[pin].kelas;
+    setBox("loginMsg","Nama murid berjaya dijumpai.","ok");
+  } else {
+    document.getElementById("nama").value = "";
+    document.getElementById("kelas").value = "";
+
+    if(pin.length >= 4 && kod.length >= 2){
+      setBox("loginMsg","PIN atau Kod Sekolah tidak dijumpai.","bad");
+    }
+  }
+}
+
+/*************************************************
+ * ACTIVITY DISPLAY
+ *************************************************/
+function renderActivity(){
+  document.getElementById("total").innerText = TOTAL;
+
+  const wrap = document.getElementById("activity");
+
+  wrap.innerHTML = ITEMS.map((it,idx)=>`
+    <div class="item" id="card_${it.id}">
+      <div class="instruction">Item ${idx+1}: Sebut huruf ini</div>
+      <div class="bigLetter">${it.display}</div>
+
+      <button class="speak" id="btn_${it.id}" onclick="assessFirstAttempt('${it.id}')">
+        Sebut Sekarang
+      </button>
+
+      <button class="practiceBtn hidden" id="practice_${it.id}" onclick="practiceOnly('${it.id}')">
+        Latihan Semula (Tiada Markah)
+      </button>
+
+      <div class="writeBox">
+        <label>Latihan menulis huruf ini</label>
+        <input placeholder="Tulis / taip huruf ini di sini" autocomplete="off">
+      </div>
+
+      <div class="resultLine" id="result_${it.id}"></div>
+    </div>
+  `).join("");
+}
+
+/*************************************************
+ * SPEECH RECOGNITION
+ *************************************************/
+function getRecognition(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR) return null;
+
+  const rec = new SR();
+  rec.lang = "ms-MY";
+  rec.interimResults = false;
+  rec.maxAlternatives = 3;
+
+  return rec;
+}
+
+function normalizeSpeech(s){
+  return (s || "")
+    .toLowerCase()
+    .replace(/[^a-z]/g,"")
+    .trim();
+}
+
+/*
+  IMPORTANT FIX:
+  This version is STRICT.
+  It does NOT accept long words like:
+  saya, kali, makan, lima
+  just because they contain a/e/i/o/u.
+*/
+function isCorrectSpeech(transcript,target){
+  const raw = normalizeSpeech(transcript);
+  const targetNorm = normalizeSpeech(target);
+
+  if(!raw) return false;
+
+  const accepted = {
+    a: ["a","ah","aa"],
+    e: ["e","eh"],
+    i: ["i","ee"],
+    o: ["o","oh"],
+    u: ["u","oo"]
+  };
+
+  if(accepted[targetNorm]){
+    return accepted[targetNorm].includes(raw);
+  }
+
+  return raw === targetNorm;
+}
+
+function assessFirstAttempt(id){
+  if(attempts[id]){
+    document.getElementById(`result_${id}`).innerText =
+      "Anda sudah dinilai untuk item ini. Latihan semula tidak menambah markah.";
+
+    document.getElementById(`practice_${id}`).classList.remove("hidden");
+    return;
+  }
+
+  startSpeechCheck(id,true);
+}
+
+function practiceOnly(id){
+  startSpeechCheck(id,false);
+}
+
+function startSpeechCheck(id,isScored){
+  const item = ITEMS.find(x=>x.id === id);
+  const rec = getRecognition();
+  const resultEl = document.getElementById(`result_${id}`);
+  const btn = document.getElementById(`btn_${id}`);
+
+  if(!rec){
+    resultEl.innerText =
+      "Maaf, peranti ini belum menyokong semakan suara. Sila guna Chrome atau Edge.";
+
+    document.getElementById(`card_${id}`).classList.add("wrong");
+    return;
+  }
+
+  resultEl.innerText = isScored
+    ? "Sila sebut sekarang..."
+    : "Latihan sahaja. Sila sebut sekarang...";
+
+  btn.classList.add("disabled");
+  btn.disabled = true;
+
+  rec.onresult = function(event){
+    let transcript = "";
+
+    try{
+      transcript = event.results[0][0].transcript || "";
+    }catch(e){}
+
+    const correct = isCorrectSpeech(transcript,item.target);
+
+    if(isScored){
+      attempts[id] = true;
+      scores[id] = correct ? 1 : 0;
+
+      document.getElementById(`practice_${id}`).classList.remove("hidden");
+
+      if(correct){
+        document.getElementById(`card_${id}`).classList.add("done");
+        document.getElementById(`card_${id}`).classList.remove("wrong");
+
+        resultEl.innerText =
+          `Bagus! Jawapan betul. Sistem dengar: “${transcript}”.`;
+      } else {
+        document.getElementById(`card_${id}`).classList.add("wrong");
+        document.getElementById(`card_${id}`).classList.remove("done");
+
+        resultEl.innerText =
+          `Tidak mengapa, cuba berlatih lagi. Markah percubaan pertama tidak diberi. Sistem dengar: “${transcript}”.`;
+      }
+
+      updateScore();
+
+    } else {
+      document.getElementById(`card_${id}`).classList.add("practice");
+
+      resultEl.innerText = correct
+        ? `Latihan bagus! Kali ini betul, tetapi markah tidak ditambah.`
+        : `Latihan lagi ya. Dengar semula dan cuba sebut dengan lebih jelas.`;
+    }
+  };
+
+  rec.onerror = function(){
+    if(isScored){
+      attempts[id] = true;
+      scores[id] = 0;
+
+      document.getElementById(`practice_${id}`).classList.remove("hidden");
+      document.getElementById(`card_${id}`).classList.add("wrong");
+
+      resultEl.innerText =
+        "Sistem tidak dapat dengar dengan jelas. Tidak mengapa, sila berlatih semula. Markah percubaan pertama tidak diberi.";
+
+      updateScore();
+
+    } else {
+      resultEl.innerText =
+        "Sistem tidak dapat dengar dengan jelas. Sila cuba latihan semula.";
+    }
+  };
+
+  rec.onend = function(){
+    btn.classList.remove("disabled");
+    btn.disabled = false;
+  };
+
+  rec.start();
+}
+
+/*************************************************
+ * SCORE
+ *************************************************/
+function updateScore(){
+  const score = Object.values(scores).reduce((a,b)=>a + Number(b || 0),0);
+  const percentage = Math.round((score / TOTAL) * 100);
+
+  let status = "BELUM MENGUASAI";
+
+  if(percentage >= 80){
+    status = "BERJAYA";
+  } else if(percentage >= 50){
+    status = "HAMPIR BERJAYA";
+  }
+
+  document.getElementById("score").innerText = score;
+  document.getElementById("percentage").innerText = percentage;
+  document.getElementById("status").innerText = status;
+}
+
+/*************************************************
+ * DATA COLLECTION
+ *************************************************/
+function getData(){
+  const pin = document.getElementById("pin").value.trim();
+  const kodSekolah = normalizeSchoolCode(document.getElementById("kodSekolah").value);
+  const nama = document.getElementById("nama").value.trim();
+  const kelas = document.getElementById("kelas").value.trim();
+  const vocaroo = document.getElementById("vocaroo").value.trim();
+
+  const score = document.getElementById("score").innerText;
+  const percentage = document.getElementById("percentage").innerText;
+  const status = document.getElementById("status").innerText;
+
+  if(!pin || !kodSekolah || !nama || !kelas){
+    showMessage("Sila masukkan PIN dan Kod Sekolah yang betul.","bad");
+    return null;
+  }
+
+  if(Object.keys(attempts).length < TOTAL){
+    showMessage("Sila lengkapkan semua item dahulu.","bad");
+    return null;
+  }
+
+  if(!vocaroo){
+    showMessage("Sila paste Vocaroo Link dahulu.","bad");
+    return null;
+  }
+
+  return {
+    pin,
+    kodSekolah,
+    nama,
+    kelas,
+    score,
+    total: TOTAL,
+    percentage,
+    status,
+    vocaroo,
+    masa: new Date().toLocaleString("ms-MY"),
+    unit: UNIT,
+    kodKemahiran: KOD_KEMAHIRAN,
+    namaKemahiran: NAMA_KEMAHIRAN
+  };
+}
+
+/*************************************************
+ * GOOGLE FORM SUBMIT
+ *************************************************/
+function addInput(form,name,value){
+  const input = document.createElement("input");
+  input.name = name;
+  input.value = value;
+  form.appendChild(input);
+}
+
+function sendToGoogleForm(data){
+  const form = document.createElement("form");
+
+  form.action = GOOGLE_FORM_ACTION;
+  form.method = "POST";
+  form.target = "hidden_iframe";
+  form.style.display = "none";
+
+  addInput(form,ENTRY.pin,data.pin);
+  addInput(form,ENTRY.kodSekolah,data.kodSekolah);
+  addInput(form,ENTRY.nama,data.nama);
+  addInput(form,ENTRY.kelas,data.kelas);
+  addInput(form,ENTRY.score,data.score);
+  addInput(form,ENTRY.total,data.total);
+  addInput(form,ENTRY.percentage,data.percentage);
+  addInput(form,ENTRY.status,data.status);
+  addInput(form,ENTRY.vocaroo,data.vocaroo);
+  addInput(form,ENTRY.masa,data.masa);
+  addInput(form,ENTRY.unit,data.unit);
+  addInput(form,ENTRY.kodKemahiran,data.kodKemahiran);
+  addInput(form,ENTRY.namaKemahiran,data.namaKemahiran);
+
+  document.body.appendChild(form);
+  form.submit();
+  document.body.removeChild(form);
+}
+
+function submitResult(){
+  const data = getData();
+  if(!data) return;
+
+  lastData = data;
+  resendCount = 0;
+
+  localStorage.setItem("BM_K1_BACKUP",JSON.stringify(data));
+
+  showMessage("Sedang cuba hantar markah...","warn");
+
+  try{
+    sendToGoogleForm(data);
+
+    setTimeout(()=>{
+      showMessage(
+        "Percubaan hantar selesai. Jika nama tiada dalam senarai cikgu, klik Hantar Semula Markah.",
+        "warn"
+      );
+
+      document.getElementById("backupBtn").style.display = "block";
+      document.getElementById("emergencyBtn").style.display = "none";
+    },2500);
+
+  }catch(e){
+    showMessage("Gagal dihantar. Sila klik Hantar Semula Markah.","bad");
+    document.getElementById("backupBtn").style.display = "block";
+  }
+}
+
+function resendResult(){
+  if(!lastData){
+    const saved = localStorage.getItem("BM_K1_BACKUP");
+    if(saved) lastData = JSON.parse(saved);
+  }
+
+  if(!lastData){
+    showMessage("Tiada data backup dijumpai.","bad");
+    return;
+  }
+
+  resendCount++;
+
+  showMessage("Sedang hantar semula markah...","warn");
+
+  try{
+    sendToGoogleForm(lastData);
+
+    setTimeout(()=>{
+      showMessage(
+        "Percubaan hantar semula selesai. Jika masih tiada, klik Buka Google Form Backup.",
+        "warn"
+      );
+
+      if(resendCount >= 2){
+        document.getElementById("emergencyBtn").style.display = "block";
+      }
+    },2500);
+
+  }catch(e){
+    showMessage("Masih gagal. Sila guna Google Form Backup.","bad");
+    document.getElementById("emergencyBtn").style.display = "block";
+  }
+}
+
+function openBackupForm(){
+  if(!lastData){
+    const saved = localStorage.getItem("BM_K1_BACKUP");
+    if(saved) lastData = JSON.parse(saved);
+  }
+
+  let url = GOOGLE_FORM_VIEW + "?usp=pp_url";
+
+  if(lastData){
+    url += "&" + ENTRY.pin + "=" + encodeURIComponent(lastData.pin);
+    url += "&" + ENTRY.kodSekolah + "=" + encodeURIComponent(lastData.kodSekolah);
+    url += "&" + ENTRY.nama + "=" + encodeURIComponent(lastData.nama);
+    url += "&" + ENTRY.kelas + "=" + encodeURIComponent(lastData.kelas);
+    url += "&" + ENTRY.score + "=" + encodeURIComponent(lastData.score);
+    url += "&" + ENTRY.total + "=" + encodeURIComponent(lastData.total);
+    url += "&" + ENTRY.percentage + "=" + encodeURIComponent(lastData.percentage);
+    url += "&" + ENTRY.status + "=" + encodeURIComponent(lastData.status);
+    url += "&" + ENTRY.vocaroo + "=" + encodeURIComponent(lastData.vocaroo);
+    url += "&" + ENTRY.masa + "=" + encodeURIComponent(lastData.masa);
+    url += "&" + ENTRY.unit + "=" + encodeURIComponent(lastData.unit);
+    url += "&" + ENTRY.kodKemahiran + "=" + encodeURIComponent(lastData.kodKemahiran);
+    url += "&" + ENTRY.namaKemahiran + "=" + encodeURIComponent(lastData.namaKemahiran);
+  }
+
+  window.open(url,"_blank");
+}
+
+/*************************************************
+ * START APP
+ *************************************************/
+renderActivity();
+updateScore();
+</script>
+
+</body>
+</html>
